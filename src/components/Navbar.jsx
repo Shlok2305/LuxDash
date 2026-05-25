@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from 'react';
+import { useContext } from 'react';
 import { AppContext } from '../context/AppContext';
 import {
   BellIcon,
@@ -7,19 +7,7 @@ import {
 } from '@heroicons/react/24/outline';
 
 const Navbar = () => {
-  const { currentPage } = useContext(AppContext);
-  const [user, setUser] = useState({ username: '', role: '' });
-
-  useEffect(() => {
-    const storedUser = localStorage.getItem('user');
-    if (storedUser) {
-      try {
-        setUser(JSON.parse(storedUser));
-      } catch (err) {
-        console.error('Failed to parse user data', err);
-      }
-    }
-  }, []);
+  const { currentPage, user } = useContext(AppContext); // ✅ get user directly from context
 
   return (
     <header className="bg-white shadow-sm">
@@ -41,8 +29,8 @@ const Navbar = () => {
           <div className="flex items-center space-x-2">
             <UserCircleIcon className="h-8 w-8 text-gray-600" />
             <div className="hidden md:block">
-              <p className="text-sm font-medium">{user.username || 'Unknown'}</p>
-              <p className="text-xs text-gray-500">{user.role || 'No Role'}</p>
+              <p className="text-sm font-medium">{user?.username || 'Guest'}</p>
+              <p className="text-xs text-gray-500">{user?.role || 'No Role'}</p>
             </div>
           </div>
         </div>

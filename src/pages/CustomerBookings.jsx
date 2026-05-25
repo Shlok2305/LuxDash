@@ -17,38 +17,44 @@ export default function CustomerBookings() {
   }, [id]);
 
   const fetchBookings = async () => {
-    const { data, error } = await supabase
+    const { data } = await supabase
       .from('bookings')
       .select('*')
       .eq('customer_id', id);
-    if (!error) setBookings(data);
+    setBookings(data || []);
   };
 
   const fetchPackages = async () => {
-    const { data, error } = await supabase
+    const { data } = await supabase
       .from('packages')
-      .select('package_code')
-      .neq('package_code', null);
-    if (!error) setPackages(data);
+      .select('package_code');
+    setPackages(data || []);
   };
 
   const fetchCustomer = async () => {
-    const { data, error } = await supabase
+    const { data } = await supabase
       .from('customers')
       .select('*')
       .eq('id', id)
       .single();
-    if (!error) setCustomer(data);
+    setCustomer(data || null);
   };
 
   return (
-    <div className="p-6 bg-white rounded shadow">
-      <h2 className="text-xl font-bold mb-4">
-        Bookings for {customer?.name || '...'}
+    <div className="px-4 sm:px-6 md:px-10 py-6 max-w-screen-xl mx-auto">
+      <h2 className="text-lg sm:text-xl md:text-2xl font-bold mb-4 text-gray-800">
+        Bookings for <span className="text-primary">{customer?.name || '...'}</span>
       </h2>
 
-      <BookingForm customerId={id} packages={packages} onAdd={fetchBookings} />
-      <BookingTable bookings={bookings} packages={packages} onUpdate={fetchBookings} />
+      <div className="space-y-6">
+        <div className="bg-white p-4 sm:p-6 rounded shadow">
+          <BookingForm customerId={id} packages={packages} onAdd={fetchBookings} />
+        </div>
+
+        <div className="bg-white p-4 sm:p-6 rounded shadow overflow-x-auto">
+          <BookingTable bookings={bookings} packages={packages} onUpdate={fetchBookings} />
+        </div>
+      </div>
     </div>
   );
 }
